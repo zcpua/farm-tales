@@ -7,7 +7,7 @@
     "predev": "node scripts/decode-logo.mjs",
     "dev": "vite",
     "prebuild": "node scripts/decode-logo.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "node ../scripts/sync-cocos.mjs --check && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },
   "devDependencies": {

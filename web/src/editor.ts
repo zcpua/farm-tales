@@ -1,7 +1,7 @@
 import './editor.css';
 import { blit, SPRITE_IDS } from './art';
 import { defaultConfig } from './default-config';
-import { SAVE_KEY, loadActiveConfig, parseConfig, saveActiveConfig, type BoardCell, type GameConfig, type Reward, type Want } from './schema';
+import { clearSave, loadActiveConfig, parseConfig, saveActiveConfig, type BoardCell, type GameConfig, type Reward, type Want } from './schema';
 
 type Tab = 'numbers' | 'chains' | 'producers' | 'board' | 'bundles' | 'orders' | 'json';
 type Brush =
@@ -269,7 +269,7 @@ function bind(): void {
       return;
     }
     saveActiveConfig(parsed);
-    localStorage.removeItem(SAVE_KEY);
+    clearSave();
     location.href = '/?fresh=1';
   };
   document.getElementById('export')!.onclick = () => {
