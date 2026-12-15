@@ -178,6 +178,19 @@ function drawWindow(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.fillRect(x + 8, y + 8, 8, 16);
 }
 
+const logo = new Image();
+logo.src = '/merge-valley-logo.png';
+
+function drawLogo(ctx: CanvasRenderingContext2D, cx: number, y: number, w: number): void {
+  if (!logo.complete || logo.naturalWidth === 0) return;
+  const h = Math.round((w * logo.naturalHeight) / logo.naturalWidth);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(logo, Math.round(cx - w / 2), y, w, h);
+  ctx.restore();
+}
+
 function drawRoom(ctx: CanvasRenderingContext2D, time: number): void {
   ctx.fillStyle = '#6A432C';
   ctx.fillRect(12, 74, 696, 210);
@@ -199,11 +212,10 @@ function drawRoom(ctx: CanvasRenderingContext2D, time: number): void {
     ctx.fillStyle = 'rgba(92,58,34,0.25)';
     ctx.fillRect(12, 210 + i * 14, 696, 2);
   }
-  woodPanel(ctx, 214, 92, 292, 48, '#C9954C');
   ctx.fillStyle = '#6B4224';
-  ctx.fillRect(248, 78, 6, 16);
-  ctx.fillRect(466, 78, 6, 16);
-  label(ctx, '社区小屋', 360, 116, 24, INK, 'center');
+  ctx.fillRect(244, 76, 6, 14);
+  ctx.fillRect(470, 76, 6, 14);
+  drawLogo(ctx, 360, 82, 300);
 
   ctx.fillStyle = '#6B4224';
   ctx.fillRect(250, 168, 150, 10);
@@ -810,7 +822,8 @@ export function createGame(canvas: HTMLCanvasElement, config: GameConfig, option
     else {
       ctx.fillStyle = '#6A432C';
       ctx.fillRect(12, 74, 696, 146);
-      label(ctx, config.title, 360, 150, 28, CREAM, 'center');
+      drawLogo(ctx, 360, 92, 480);
+      label(ctx, config.title, 360, 204, 24, CREAM, 'center');
     }
     if (tab === 'bundles' && bundleOpen) drawBundle(ctx, config, state);
     if (tab === 'guests') drawGuest(ctx, config, state);

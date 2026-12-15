@@ -50,7 +50,7 @@ export const defaultConfig: GameConfig = {
   v: 1,
   id: 'farm-tales',
   title: '物语农场',
-  titleEn: 'Farm Tales',
+  titleEn: 'Merge Valley',
   cols: COLS,
   rows: ROWS,
   maxLevel: 5,

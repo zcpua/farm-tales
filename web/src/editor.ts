@@ -91,8 +91,9 @@ function render(): void {
   ];
   app!.innerHTML = `
     <header>
+      <img class="logo" src="/merge-valley-logo.png" alt="Merge Valley">
       <h1>物语农场 · 编辑器</h1>
-      <p>Farm Tales</p>
+      <p>Merge Valley</p>
       <nav>
         ${tabs.map((item) => `<button data-tab="${item.id}" class="${tab === item.id ? 'on' : ''}">${item.label}</button>`).join('')}
       </nav>
