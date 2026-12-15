@@ -1,0 +1,45 @@
+{
+  "skills": {
+    "cocos2d-x": {
+      "commit": "676ae8be95263ed5a9d464b97dab03d86d01e8ff",
+      "computedHash": "544610bce9f6998135d7adf531f99fe55320ba87b35c5b3bf711f4660780b7d4",
+      "installMode": "copy",
+      "skillPath": "skills/cocos2d-x/SKILL.md",
+      "source": "full-stack-skills/cocos-skills",
+      "sourceType": "github"
+    },
+    "openspec-apply-change": {
+      "commit": "676ae8be95263ed5a9d464b97dab03d86d01e8ff",
+      "computedHash": "0a0307e447211b8c9e30aab39f7521ddc14c68458ee84982d84cc28f15bf920d",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/openspec-apply-change/SKILL.md",
+      "source": "full-stack-skills/cocos-skills",
+      "sourceType": "github"
+    },
+    "openspec-archive-change": {
+      "commit": "676ae8be95263ed5a9d464b97dab03d86d01e8ff",
+      "computedHash": "6d066b645b8328a96588934bdab235c69f5567b5894481efe55e789cb0a79b59",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/openspec-archive-change/SKILL.md",
+      "source": "full-stack-skills/cocos-skills",
+      "sourceType": "github"
+    },
+    "openspec-explore": {
+      "commit": "676ae8be95263ed5a9d464b97dab03d86d01e8ff",
+      "computedHash": "ab4d00600960f050f7c01a231e03cc3efa6bb1f2a0591cf24aa1ede3915327eb",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/openspec-explore/SKILL.md",
+      "source": "full-stack-skills/cocos-skills",
+      "sourceType": "github"
+    },
+    "openspec-propose": {
+      "commit": "676ae8be95263ed5a9d464b97dab03d86d01e8ff",
+      "computedHash": "02b282e7e88189a8e5af7e835bb13267cf717ec9cc8bfed057b748aa17b91fae",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/openspec-propose/SKILL.md",
+      "source": "full-stack-skills/cocos-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

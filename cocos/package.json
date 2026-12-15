@@ -1,0 +1,10 @@
+{
+  "name": "tianyuan-xiaoguan",
+  "uuid": "d3e1d081-2ba1-462b-b4c3-d4a749322a9c",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "type": "2d",
+  "version": "1.0.0",
+  "description": "田园小馆：竖屏二合餐厅 demo，目标平台为微信小游戏与 Web Mobile"
+}

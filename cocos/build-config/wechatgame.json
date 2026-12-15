@@ -1,0 +1,21 @@
+{
+  "platform": "wechatgame",
+  "debug": false,
+  "name": "田园小馆",
+  "startScene": "9a1d3e71-7196-43ac-8b08-cf8796bdd730",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/Main.scene",
+      "uuid": "9a1d3e71-7196-43ac-8b08-cf8796bdd730"
+    }
+  ],
+  "packages": {
+    "wechatgame": {
+      "appid": "wx0000000000000000",
+      "orientation": "portrait",
+      "enabelWebGL2": "off",
+      "separateEngine": false,
+      "highPerformanceMode": false
+    }
+  }
+}
