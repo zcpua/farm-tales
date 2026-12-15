@@ -17,6 +17,7 @@ on:
     branches:
       - main
       - cursor/wechat-minigame-ci
+      - cursor/cocos-unify
     paths:
       - "cocos/**"
       - "shared/**"
@@ -81,33 +82,46 @@ jobs:
           Move-Item $exe.Directory.FullName $env:CREATOR_DIR
           Remove-Item $zip
 
-      - name: Build wechatgame
+      - name: Build web-mobile and wechatgame
         shell: pwsh
         run: |
           $exe = Join-Path $env:CREATOR_DIR 'CocosCreator.exe'
           $project = Join-Path $env:GITHUB_WORKSPACE 'cocos'
-          $config = Join-Path $project 'build-config\wechatgame.json'
-          $log = Join-Path $env:RUNNER_TEMP 'cocos-build.log'
-          $buildArg = "platform=wechatgame;debug=false;configPath=$config;logDest=$log"
-          Write-Host "Running: $exe --project $project --build $buildArg"
-          $p = Start-Process -FilePath $exe -ArgumentList @('--project', "`"$project`"", '--build', "`"$buildArg`"") -PassThru -NoNewWindow
-          $done = $p.WaitForExit(45 * 60 * 1000)
-          if (-not $done) { Write-Host "::error::Creator did not exit in 45 minutes (maybe waiting for login)"; $p.Kill($true) }
-          $code = $p.ExitCode
-          Write-Host "Creator exit code: $code"
-          if (Test-Path $log) { Write-Host '----- build log (tail) -----'; Get-Content $log -Tail 300 }
-          $userLogs = Join-Path $env:USERPROFILE '.CocosCreator\logs'
-          if (Test-Path $userLogs) { Get-ChildItem $userLogs -Recurse -File | ForEach-Object { Write-Host "----- $($_.FullName) -----"; Get-Content $_.FullName -Tail 120 } }
-          $out = Join-Path $project 'build\wechatgame'
-          if (Test-Path $out) { Get-ChildItem $out | Format-Table -AutoSize | Out-String | Write-Host }
-          if ($code -ne 36 -or -not (Test-Path (Join-Path $out 'game.json'))) { throw "Cocos build failed (exit $code)" }
+          foreach ($platform in @('web-mobile', 'wechatgame')) {
+            $config = Join-Path $project "build-config\$platform.json"
+            $log = Join-Path $env:RUNNER_TEMP "cocos-build-$platform.log"
+            $buildArg = "platform=$platform;debug=false;configPath=$config;logDest=$log"
+            Write-Host "Running: $exe --project $project --build $buildArg"
+            $p = Start-Process -FilePath $exe -ArgumentList @('--project', "`"$project`"", '--build', "`"$buildArg`"") -PassThru -NoNewWindow
+            $done = $p.WaitForExit(45 * 60 * 1000)
+            if (-not $done) { Write-Host "::error::Creator did not exit in 45 minutes (maybe waiting for login)"; $p.Kill($true) }
+            $code = $p.ExitCode
+            Write-Host "Creator exit code ($platform): $code"
+            if (Test-Path $log) { Write-Host "----- $platform build log (tail) -----"; Get-Content $log -Tail 200 }
+            $out = Join-Path $project "build\$platform"
+            if (Test-Path $out) { Get-ChildItem $out | Format-Table -AutoSize | Out-String | Write-Host }
+            if ($code -ne 36 -or -not (Test-Path (Join-Path $out 'index.html')) -and -not (Test-Path (Join-Path $out 'game.json'))) {
+              $userLogs = Join-Path $env:USERPROFILE '.CocosCreator\logs'
+              if (Test-Path $userLogs) { Get-ChildItem $userLogs -Recurse -File | ForEach-Object { Write-Host "----- $($_.FullName) -----"; Get-Content $_.FullName -Tail 120 } }
+              throw "Cocos build failed for $platform (exit $code)"
+            }
+          }
 
-      - name: Upload build artifact
+      - name: Upload wechatgame artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wechatgame
           path: cocos/build/wechatgame
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload web-mobile artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-mobile
+          path: cocos/build/web-mobile
           if-no-files-found: warn
           retention-days: 14
 
