@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "lib": ["ES2020"],
+    "baseUrl": ".",
+    "paths": {
+      "cc": ["types/cc.d.ts"]
+    }
+  },
+  "include": ["assets/scripts/**/*.ts", "types/cc.d.ts"]
+}

@@ -3,6 +3,11 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   root: '.',
+  server: {
+    fs: {
+      allow: [resolve('..')],
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
