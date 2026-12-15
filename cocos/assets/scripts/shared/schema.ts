@@ -177,7 +177,7 @@ export function parseConfig(raw: unknown): GameConfig | null {
     v: 1,
     id: str(raw.id, 'farm-tales'),
     title: str(raw.title, '物语农场'),
-    titleEn: str(raw.titleEn, 'Farm Tales'),
+    titleEn: str(raw.titleEn, 'Merge Valley'),
     cols,
     rows,
     maxLevel: int(raw.maxLevel, 5, 2, 8),

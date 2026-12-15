@@ -11,7 +11,7 @@
   ],
   "packages": {
     "wechatgame": {
-      "appid": "wx0000000000000000",
+      "appid": "wx1e6267bc029c9b75",
       "orientation": "portrait",
       "enabelWebGL2": "off",
       "separateEngine": false,

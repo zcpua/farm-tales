@@ -1,4 +1,4 @@
-/** Runtime check for the shared Farm Tales rules. Run via esbuild, not the web bundle. */
+/** Runtime check for the shared Merge Valley rules. Run via esbuild, not the web bundle. */
 import raw from '../shared/farm-tales.json';
 import { SPRITES } from '../shared/art-data';
 import {

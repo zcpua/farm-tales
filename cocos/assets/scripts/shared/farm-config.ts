@@ -5,7 +5,7 @@ const raw: unknown = {
   "v": 1,
   "id": "farm-tales",
   "title": "物语农场",
-  "titleEn": "Farm Tales",
+  "titleEn": "Merge Valley",
   "cols": 7,
   "rows": 7,
   "maxLevel": 5,

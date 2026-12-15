@@ -1,5 +1,5 @@
 /**
- * Copy the shared Farm Tales rules, pixels, and config into the Cocos project.
+ * Copy the shared Merge Valley rules, pixels, and config into the Cocos project.
  *
  *   node scripts/sync-cocos.mjs
  *   node scripts/sync-cocos.mjs --check
