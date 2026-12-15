@@ -114,7 +114,7 @@ jobs:
   upload:
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cursor/wechat-minigame-ci'
     env:
       WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
     steps:
