@@ -1,7 +1,9 @@
-name: WeChat Mini Game
+name: Cocos (WeChat Mini Game + Web)
 
-# Builds cocos/ with Cocos Creator 3.8.8 on Windows into a WeChat mini game,
-# then uploads it with miniprogram-ci when the WX_UPLOAD_KEY secret is set.
+# Builds cocos/ with Cocos Creator 3.8.8 on Windows for two targets:
+#  - wechatgame: uploaded to WeChat with miniprogram-ci (needs the WX_UPLOAD_KEY secret)
+#  - web-mobile: published to the gh-pages branch (GitHub Pages / raw.githack), and pulled
+#    into the Vercel build by web/scripts/add-cocos-web.sh.
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +18,6 @@ on:
   push:
     branches:
       - main
-      - cursor/wechat-minigame-ci
       - cursor/cocos-unify
     paths:
       - "cocos/**"
@@ -128,7 +129,7 @@ jobs:
   upload:
     needs: build
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cursor/wechat-minigame-ci'
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     env:
       WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
     steps:
@@ -179,3 +180,40 @@ jobs:
           name: preview-qrcode
           path: preview-qrcode.jpg
           if-no-files-found: warn
+
+  deploy-web:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/cursor/cocos-unify'
+    permissions:
+      contents: write
+    env:
+      VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-mobile
+          path: site
+
+      - name: Publish web-mobile to gh-pages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd site
+          test -f index.html
+          touch .nojekyll
+          # Vercel watches every branch; never build this one (its Root Directory is web/).
+          mkdir -p web
+          printf '{\n  "git": { "deploymentEnabled": false },\n  "ignoreCommand": "exit 0"\n}\n' > web/vercel.json
+          git init -q --object-format=sha256 .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Cocos web-mobile build from ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/gh-pages
+          echo "Published: https://raw.githack.com/${GITHUB_REPOSITORY}/gh-pages/index.html"
+
+      - name: Redeploy Vercel production
+        if: github.ref == 'refs/heads/main' && env.VERCEL_DEPLOY_HOOK != ''
+        run: curl -sf -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Vercel deploy hook called"
