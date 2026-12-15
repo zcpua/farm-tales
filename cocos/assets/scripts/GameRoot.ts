@@ -10,15 +10,19 @@ import {
   Component,
   EventTouch,
   Graphics,
-  HorizontalAlign,
+  ImageAsset,
   Input,
   Label,
   Layers,
   Node,
   ResolutionPolicy,
+  Sprite,
+  SpriteFrame,
+  Texture2D,
   UITransform,
   Vec3,
   input,
+  resources,
   view,
 } from 'cc';
 import { play, unlockAudio, type Sfx } from './shared/audio';
@@ -82,6 +86,10 @@ export class GameRoot extends Component {
   private readonly fx: Fx[] = [];
   private readonly tags = new Map<string, Tag>();
   private readonly used = new Set<string>();
+  private logoNode: Node | null = null;
+  private logoFrame: SpriteFrame | null = null;
+  private logoRatio = 1;
+  private logoUsed = false;
 
   onLoad() {
     view.setDesignResolutionSize(W, H, ResolutionPolicy.FIXED_WIDTH);
@@ -97,6 +105,7 @@ export class GameRoot extends Component {
     paintUi.setAnchorPoint(0.5, 0.5);
     this.node.addChild(paint);
     this.g = paint.addComponent(Graphics);
+    this.loadLogo();
 
     const now = Date.now();
     let loaded: GameState | null = null;
@@ -128,6 +137,7 @@ export class GameRoot extends Component {
     const now = clock();
     pruneFx(this.fx, now);
     this.used.clear();
+    this.logoUsed = false;
     this.g.clear();
     paintFrame(this.painter(), {
       config: this.config,
@@ -148,6 +158,41 @@ export class GameRoot extends Component {
     for (const [id, tag] of this.tags) {
       if (!this.used.has(id)) tag.node.active = false;
     }
+    if (this.logoNode) this.logoNode.active = this.logoUsed;
+  }
+
+  /** Merge Valley sign from assets/resources (decoded from shared/art by scripts/decode-art.mjs). */
+  private loadLogo() {
+    const node = new Node('logo');
+    node.layer = Layers.Enum.UI_2D;
+    node.addComponent(UITransform);
+    const sprite = node.addComponent(Sprite);
+    sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+    node.active = false;
+    this.node.addChild(node);
+    this.logoNode = node;
+    resources.load('merge-valley-logo', ImageAsset, (err: Error | null, image: ImageAsset) => {
+      if (err || !image || !this.logoNode) return;
+      const texture = new Texture2D();
+      texture.image = image;
+      texture.setFilters(Texture2D.Filter.NEAREST, Texture2D.Filter.NEAREST);
+      const frame = new SpriteFrame();
+      frame.texture = texture;
+      sprite.spriteFrame = frame;
+      this.logoRatio = image.height / Math.max(1, image.width);
+      this.logoFrame = frame;
+    });
+  }
+
+  private paintImage(name: string, x: number, y: number, w: number): boolean {
+    if (name !== 'logo' || !this.logoFrame || !this.logoNode) return false;
+    const h = Math.round(w * this.logoRatio);
+    const transform = this.logoNode.getComponent(UITransform);
+    transform?.setAnchorPoint(0.5, 1);
+    transform?.setContentSize(w, h);
+    this.logoNode.setPosition(x - W / 2, H / 2 - y, 0);
+    this.logoUsed = true;
+    return true;
   }
 
   private painter(): Painter {
@@ -156,6 +201,7 @@ export class GameRoot extends Component {
       stroke: (x, y, w, h, color, width) => this.paintStroke(x, y, w, h, color, width),
       poly: (points, color, alpha) => this.paintPoly(points, color, alpha ?? 1),
       blit: (name, x, y, scale, alpha) => this.paintBlit(name, x, y, scale, alpha ?? 1),
+      image: (name, x, y, w) => this.paintImage(name, x, y, w),
       text: (id, value, x, y, size, color, align, alpha, shadow) => {
         void shadow;
         this.paintText(id, value, x, y, size, color, align ?? 'left', alpha ?? 1);
@@ -240,11 +286,12 @@ export class GameRoot extends Component {
     transform.setContentSize(Math.max(640, value.length * size), size + 8);
     tag.label.fontSize = size;
     tag.label.lineHeight = size + 4;
+    // Creator 3.8 has no top-level HorizontalAlign export; the enum lives on Label.
     tag.label.horizontalAlign = align === 'center'
-      ? HorizontalAlign.CENTER
+      ? Label.HorizontalAlign.CENTER
       : align === 'right'
-        ? HorizontalAlign.RIGHT
-        : HorizontalAlign.LEFT;
+        ? Label.HorizontalAlign.RIGHT
+        : Label.HorizontalAlign.LEFT;
     tag.label.enableWrapText = false;
     const tint = colorOf(color, alpha);
     tag.label.color = new Color(tint.r, tint.g, tint.b, tint.a);

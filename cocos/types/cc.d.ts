@@ -59,7 +59,8 @@ export class Graphics {
   close(): void;
 }
 
-export enum HorizontalAlign {
+/** Not exported at the top level in Creator 3.8: use Label.HorizontalAlign. */
+declare enum HorizontalTextAlignment {
   LEFT = 0,
   CENTER = 1,
   RIGHT = 2,
@@ -71,9 +72,35 @@ export class Label {
   fontSize: number;
   lineHeight: number;
   color: Color;
-  horizontalAlign: HorizontalAlign;
+  horizontalAlign: HorizontalTextAlignment;
   string: string;
+  static HorizontalAlign: typeof HorizontalTextAlignment;
 }
+
+export class ImageAsset {
+  readonly width: number;
+  readonly height: number;
+}
+
+export class Texture2D {
+  image: ImageAsset | null;
+  setFilters(min: number, mag: number): void;
+  static Filter: { NEAREST: number; LINEAR: number };
+}
+
+export class SpriteFrame {
+  texture: Texture2D;
+}
+
+export class Sprite {
+  spriteFrame: SpriteFrame | null;
+  sizeMode: number;
+  static SizeMode: { CUSTOM: number; TRIMMED: number; RAW: number };
+}
+
+export const resources: {
+  load<T>(path: string, type: new () => T, onComplete: (err: Error | null, asset: T) => void): void;
+};
 
 export class EventTouch {
   getUILocation(): Vec2;
