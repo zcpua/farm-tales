@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+cocos/library/
+cocos/temp/
+cocos/local/
+cocos/build/
+cocos/profiles/
+cocos/native/
+.DS_Store

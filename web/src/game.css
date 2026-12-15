@@ -1,0 +1,31 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #24160f;
+  overflow: hidden;
+  color: #f7f1e4;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas#game {
+  width: min(100vw, calc(100vh * 720 / 1280));
+  height: auto;
+  aspect-ratio: 720 / 1280;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #6e9a42;
+}
+
+noscript {
+  padding: 24px;
+  font-family: "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
+}
