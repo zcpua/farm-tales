@@ -38,7 +38,15 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repo)
+        shell: bash
+        run: |
+          # actions/checkout fails on this SHA-256 object-format repo, so fetch by hand.
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
 
       - uses: actions/setup-node@v4
         with:
@@ -115,8 +123,16 @@ jobs:
         run: |
           if [ -n "$WX_UPLOAD_KEY" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::WX_UPLOAD_KEY secret not set, skipping WeChat upload"; fi
 
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repo)
         if: steps.key.outputs.present == 'true'
+        shell: bash
+        run: |
+          # actions/checkout fails on this SHA-256 object-format repo, so fetch by hand.
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
 
       - uses: actions/setup-node@v4
         if: steps.key.outputs.present == 'true'
