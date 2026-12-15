@@ -47,6 +47,8 @@ export type Painter = {
     alpha?: number,
     shadow?: boolean,
   ): void;
+  /** Draw a named bitmap centered on x. Return false when it is not ready. */
+  image?(name: string, x: number, y: number, w: number): boolean;
 };
 
 export type Frame = {
@@ -140,10 +142,15 @@ function drawRoom(p: Painter, time: number): void {
     p.fill(12, 198 + i * 14, 696, 14, i % 2 === 0 ? '#E2B56E' : '#C9954C');
     p.fill(12, 210 + i * 14, 696, 2, 'rgba(92,58,34,0.25)');
   }
-  woodPanel(p, 214, 92, 292, 48, '#C9954C');
-  p.fill(248, 78, 6, 16, '#6B4224');
-  p.fill(466, 78, 6, 16, '#6B4224');
-  label(p, 'room-title', '社区小屋', 360, 116, 24, INK, 'center');
+  if (p.image?.('logo', 360, 82, 300)) {
+    p.fill(244, 76, 6, 14, '#6B4224');
+    p.fill(470, 76, 6, 14, '#6B4224');
+  } else {
+    woodPanel(p, 214, 92, 292, 48, '#C9954C');
+    p.fill(248, 78, 6, 16, '#6B4224');
+    p.fill(466, 78, 6, 16, '#6B4224');
+    label(p, 'room-title', '社区小屋', 360, 116, 24, INK, 'center');
+  }
   p.fill(250, 168, 150, 10, '#6B4224');
   p.fill(262, 178, 10, 28, '#6B4224');
   p.fill(378, 178, 10, 28, '#6B4224');
@@ -397,7 +404,8 @@ export function paintFrame(p: Painter, frame: Frame): void {
   if (tab === 'bundles') drawRoom(p, now);
   else {
     p.fill(12, 74, 696, 146, '#6A432C');
-    label(p, 'scene-title', config.title, 360, 150, 28, CREAM, 'center');
+    if (p.image?.('logo', 360, 92, 480)) label(p, 'scene-title', config.title, 360, 204, 24, CREAM, 'center');
+    else label(p, 'scene-title', config.title, 360, 150, 28, CREAM, 'center');
   }
   if (tab === 'bundles' && frame.bundleOpen) drawBundle(p, config, state);
   if (tab === 'guests') drawGuest(p, config, state);

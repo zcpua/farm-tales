@@ -91,6 +91,7 @@ function render(): void {
   ];
   app!.innerHTML = `
     <header>
+      <img class="logo" src="/merge-valley-logo.png" alt="Merge Valley">
       <h1>物语农场 · 编辑器</h1>
       <p>Merge Valley</p>
       <nav>

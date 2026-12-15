@@ -31,6 +31,9 @@ function font(ctx: CanvasRenderingContext2D, size: number): void {
   ctx.textBaseline = 'middle';
 }
 
+const logo = new Image();
+logo.src = '/merge-valley-logo.png';
+
 function makePainter(ctx: CanvasRenderingContext2D): Painter {
   return {
     fill(x, y, w, h, color, alpha = 1) {
@@ -83,6 +86,16 @@ function makePainter(ctx: CanvasRenderingContext2D): Painter {
       ctx.fillStyle = color;
       ctx.fillText(value, x, y);
       ctx.restore();
+    },
+    image(name, x, y, w) {
+      if (name !== 'logo' || !logo.complete || logo.naturalWidth === 0) return false;
+      const h = Math.round((w * logo.naturalHeight) / logo.naturalWidth);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(logo, Math.round(x - w / 2), y, w, h);
+      ctx.restore();
+      return true;
     },
   };
 }

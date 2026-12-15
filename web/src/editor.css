@@ -119,3 +119,11 @@ canvas#preview {
     grid-template-columns: 1fr;
   }
 }
+
+header .logo {
+  display: block;
+  width: 220px;
+  max-width: 60vw;
+  height: auto;
+  image-rendering: pixelated;
+}

@@ -1,4 +1,4 @@
-# 物语农场
+# 物语农场 · Merge Valley
 
 Merge Valley（中文名物语农场，仓库名仍是 farm-tales）。竖屏二合农场 demo：生产建筑消耗体力吐出食材，两个相同的合成下一级，客人点单换金币，社区小屋的收集包交材料换建筑和体力，棋盘边缘的藤蔓、蛛网、锁链和荆根会锁住格子。
 
@@ -67,7 +67,7 @@ node scripts/sync-cocos.mjs
 ### 构建微信小游戏
 
 1. 安装[微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)。
-2. 把 `cocos/build-config/wechatgame.json` 里的 `appid` 从 `wx0000000000000000` 换成自己的小游戏 AppID。没有正式号时，可在微信公众平台申请测试号，或在开发者工具里用测试号。
+2. `cocos/build-config/wechatgame.json` 里的 AppID 已经是 `wx1e6267bc029c9b75`。换到别的小游戏账号时，改这一处，并在开发者工具里填同一个号。
 3. 在 Creator 菜单选「项目 → 构建发布」。发布平台选「微信小游戏」，参与构建的场景勾上 `Main`，初始场景也是 `Main`，方向选竖屏。AppID 填同一个。然后点「构建」。
 4. 也可以用 Creator 自带的命令行（可执行文件的路径按本机安装位置改）：
 
@@ -91,5 +91,7 @@ npx tsc --noEmit -p ../cocos/tsconfig.check.json
 ```
 
 ## 美术
+
+标题木牌 logo（Merge Valley）以 base64 文本存放：`shared/art/merge-valley-logo.png.b64`，Cocos 用之前运行 `node scripts/decode-art.mjs` 还原成 png。网页用的是 `web/art/merge-valley-logo.png.b64` 的同一份副本，`npm run build / dev` 会自动还原到 `web/public/`。改图时两处一起换。
 
 像素图和界面都是这个项目里画的，没有使用星露谷或其他游戏的贴图。界面的木框、卷轴、收集包和锁格是按参考构图重画的。
