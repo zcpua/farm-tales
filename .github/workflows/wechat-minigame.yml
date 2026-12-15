@@ -1,0 +1,151 @@
+name: WeChat Mini Game
+
+# Builds cocos/ with Cocos Creator 3.8.8 on Windows into a WeChat mini game,
+# then uploads it with miniprogram-ci when the WX_UPLOAD_KEY secret is set.
+on:
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Also make a preview QR code (needs WX_UPLOAD_KEY)"
+        type: boolean
+        default: false
+      upload:
+        description: "Upload to WeChat (needs WX_UPLOAD_KEY)"
+        type: boolean
+        default: true
+  push:
+    branches:
+      - main
+      - cursor/wechat-minigame-ci
+    paths:
+      - "cocos/**"
+      - "shared/**"
+      - "scripts/**"
+      - ".github/workflows/wechat-minigame.yml"
+
+concurrency:
+  group: wechat-minigame-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CREATOR_VERSION: "3.8.8"
+  CREATOR_ZIP_URL: "https://download.cocos.com/CocosCreator/v3.8.8/CocosCreator-v3.8.8-win-121518.zip"
+  CREATOR_DIR: 'C:\CocosCreator'
+  WX_APPID: wx1e6267bc029c9b75
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prepare shared assets
+        shell: pwsh
+        run: |
+          node scripts/decode-art.mjs
+          node scripts/sync-cocos.mjs
+
+      - name: Cache Cocos Creator
+        id: creator-cache
+        uses: actions/cache@v4
+        with:
+          path: C:\CocosCreator
+          key: cocos-creator-${{ env.CREATOR_VERSION }}-win-121518
+
+      - name: Install Cocos Creator
+        if: steps.creator-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'creator.zip'
+          $tmp = Join-Path $env:RUNNER_TEMP 'creator'
+          curl.exe -L --fail --retry 3 -o $zip $env:CREATOR_ZIP_URL
+          if ($LASTEXITCODE -ne 0) { throw "download failed" }
+          (Get-Item $zip).Length
+          7z x $zip "-o$tmp" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "unzip failed" }
+          $exe = Get-ChildItem $tmp -Recurse -Filter CocosCreator.exe | Select-Object -First 1
+          if (-not $exe) { Get-ChildItem $tmp -Depth 2; throw "CocosCreator.exe not found in zip" }
+          Move-Item $exe.Directory.FullName $env:CREATOR_DIR
+          Remove-Item $zip
+
+      - name: Build wechatgame
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:CREATOR_DIR 'CocosCreator.exe'
+          $project = Join-Path $env:GITHUB_WORKSPACE 'cocos'
+          $config = Join-Path $project 'build-config\wechatgame.json'
+          $log = Join-Path $env:RUNNER_TEMP 'cocos-build.log'
+          $buildArg = "platform=wechatgame;debug=false;configPath=$config;logDest=$log"
+          Write-Host "Running: $exe --project $project --build $buildArg"
+          $p = Start-Process -FilePath $exe -ArgumentList @('--project', "`"$project`"", '--build', "`"$buildArg`"") -PassThru -NoNewWindow
+          $done = $p.WaitForExit(45 * 60 * 1000)
+          if (-not $done) { Write-Host "::error::Creator did not exit in 45 minutes (maybe waiting for login)"; $p.Kill($true) }
+          $code = $p.ExitCode
+          Write-Host "Creator exit code: $code"
+          if (Test-Path $log) { Write-Host '----- build log (tail) -----'; Get-Content $log -Tail 300 }
+          $userLogs = Join-Path $env:USERPROFILE '.CocosCreator\logs'
+          if (Test-Path $userLogs) { Get-ChildItem $userLogs -Recurse -File | ForEach-Object { Write-Host "----- $($_.FullName) -----"; Get-Content $_.FullName -Tail 120 } }
+          $out = Join-Path $project 'build\wechatgame'
+          if (Test-Path $out) { Get-ChildItem $out | Format-Table -AutoSize | Out-String | Write-Host }
+          if ($code -ne 36 -or -not (Test-Path (Join-Path $out 'game.json'))) { throw "Cocos build failed (exit $code)" }
+
+      - name: Upload build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wechatgame
+          path: cocos/build/wechatgame
+          if-no-files-found: warn
+          retention-days: 14
+
+  upload:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    env:
+      WX_UPLOAD_KEY: ${{ secrets.WX_UPLOAD_KEY }}
+    steps:
+      - name: Check upload key
+        id: key
+        run: |
+          if [ -n "$WX_UPLOAD_KEY" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::WX_UPLOAD_KEY secret not set, skipping WeChat upload"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 20
+
+      - uses: actions/download-artifact@v4
+        if: steps.key.outputs.present == 'true'
+        with:
+          name: wechatgame
+          path: wechatgame
+
+      - name: Upload / preview with miniprogram-ci
+        if: steps.key.outputs.present == 'true'
+        env:
+          WX_PROJECT_PATH: ${{ github.workspace }}/wechatgame
+          WX_VERSION: 1.0.${{ github.run_number }}
+          WX_DESC: ${{ github.event.head_commit.message || 'manual build' }}
+          WX_DO_UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
+          WX_DO_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview }}
+          WX_QRCODE_PATH: ${{ github.workspace }}/preview-qrcode.jpg
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wxci" --no-audit --no-fund miniprogram-ci
+          WXCI_DIR="$RUNNER_TEMP/wxci" node scripts/wx-upload.mjs
+
+      - name: Upload preview QR code
+        if: steps.key.outputs.present == 'true' && github.event_name == 'workflow_dispatch' && inputs.preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-qrcode
+          path: preview-qrcode.jpg
+          if-no-files-found: warn
